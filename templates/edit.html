@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}{% if diary %}编辑日记{% else %}写日记{% endif %} - 日记本{% endblock %}
+
+{% block extra_css %}
+<style>
+.mood-option, .weather-option {
+    cursor: pointer;
+    padding: 8px 16px;
+    border: 2px solid #e0e0e0;
+    border-radius: 20px;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.mood-option:hover, .weather-option:hover {
+    border-color: #0d6efd;
+}
+.mood-option.active, .weather-option.active {
+    border-color: #0d6efd;
+    background-color: #e7f1ff;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3">
+                <h4 class="mb-0">
+                    {% if diary %}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-pencil-square me-2 text-primary" viewBox="0 0 16 16">
+                        <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
+                        <path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5v11z"/>
+                    </svg>
+                    编辑日记
+                    {% else %}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-pencil me-2 text-primary" viewBox="0 0 16 16">
+                        <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207 11.207 2.5zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293l6.5-6.5zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325z"/>
+                    </svg>
+                    写新日记
+                    {% endif %}
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="mb-4">
+                        <label for="title" class="form-label fw-bold">标题</label>
+                        <input type="text" class="form-control form-control-lg" id="title" name="title" 
+                               placeholder="给你的日记起个标题" value="{{ diary.title if diary else '' }}">
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label class="form-label fw-bold">心情</label>
+                            <div class="d-flex flex-wrap gap-2">
+                                <label class="mood-option {% if not diary or diary.mood == 'happy' %}active{% endif %}">
+                                    <input type="radio" name="mood" value="happy" class="d-none" {% if not diary or diary.mood == 'happy' %}checked{% endif %}>
+                                    <span>😊</span> 开心
+                                </label>
+                                <label class="mood-option {% if diary and diary.mood == 'neutral' %}active{% endif %}">
+                                    <input type="radio" name="mood" value="neutral" class="d-none" {% if diary and diary.mood == 'neutral' %}checked{% endif %}>
+                                    <span>😐</span> 平静
+                                </label>
+                                <label class="mood-option {% if diary and diary.mood == 'sad' %}active{% endif %}">
+                                    <input type="radio" name="mood" value="sad" class="d-none" {% if diary and diary.mood == 'sad' %}checked{% endif %}>
+                                    <span>😢</span> 难过
+                                </label>
+                                <label class="mood-option {% if diary and diary.mood == 'angry' %}active{% endif %}">
+                                    <input type="radio" name="mood" value="angry" class="d-none" {% if diary and diary.mood == 'angry' %}checked{% endif %}>
+                                    <span>😠</span> 生气
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">天气</label>
+                            <div class="d-flex flex-wrap gap-2">
+                                <label class="weather-option {% if not diary or diary.weather == 'sunny' %}active{% endif %}">
+                                    <input type="radio" name="weather" value="sunny" class="d-none" {% if not diary or diary.weather == 'sunny' %}checked{% endif %}>
+                                    <span>☀️</span> 晴天
+                                </label>
+                                <label class="weather-option {% if diary and diary.weather == 'cloudy' %}active{% endif %}">
+                                    <input type="radio" name="weather" value="cloudy" class="d-none" {% if diary and diary.weather == 'cloudy' %}checked{% endif %}>
+                                    <span>☁️</span> 多云
+                                </label>
+                                <label class="weather-option {% if diary and diary.weather == 'rainy' %}active{% endif %}">
+                                    <input type="radio" name="weather" value="rainy" class="d-none" {% if diary and diary.weather == 'rainy' %}checked{% endif %}>
+                                    <span>🌧️</span> 下雨
+                                </label>
+                                <label class="weather-option {% if diary and diary.weather == 'snowy' %}active{% endif %}">
+                                    <input type="radio" name="weather" value="snowy" class="d-none" {% if diary and diary.weather == 'snowy' %}checked{% endif %}>
+                                    <span>❄️</span> 下雪
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="content" class="form-label fw-bold">内容</label>
+                        <textarea class="form-control" id="content" name="content" rows="12" 
+                                  placeholder="写下你今天的日记...&#10;&#10;支持 Markdown 格式：&#10;- **粗体** *斜体*&#10;- # 标题&#10;- 列表&#10;- 代码块">{{ diary.content if diary else '' }}</textarea>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left me-1" viewBox="0 0 16 16">
+                                <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"/>
+                            </svg>
+                            返回
+                        </a>
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check-lg me-1" viewBox="0 0 16 16">
+                                <path d="M13.485 1.431a1.473 1.473 0 0 1 2.104 2.058l-9.076 10.59a1.473 1.473 0 0 1-2.104-.001L.485 9.85a1.473 1.473 0 0 1 2.104-2.058l4.407 5.082 6.49-7.442z"/>
+                            </svg>
+                            保存日记
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.mood-option, .weather-option').forEach(option => {
+    option.addEventListener('click', function() {
+        this.closest('.d-flex').querySelectorAll('.mood-option, .weather-option').forEach(el => {
+            el.classList.remove('active');
+        });
+        this.classList.add('active');
+    });
+});
+</script>
+{% endblock %}
